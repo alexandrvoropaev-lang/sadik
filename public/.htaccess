@@ -1,0 +1,26 @@
+AddDefaultCharset UTF-8
+Options -Indexes
+
+# Включаем движок перезаписи
+RewriteEngine On
+
+# 1. Редирект с www на без www (с сохранением протокола https)
+RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
+RewriteRule ^(.*)$ https://%1/$1 [L,R=301]
+
+# 2. Убираем дублирующиеся слеши (например, //price// -> /price/)
+RewriteCond %{THE_REQUEST} \s/+(.*?)/{2,}([^\s]*)
+RewriteRule ^ /%1/%2 [R=301,L,NE]
+
+# 3. Добавляем слеш на конце, если его нет (и это не файл)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*[^/])$ /$1/ [L,R=301]
+
+# 4. Редирект больших букв на маленькие (через PHP скрипт)
+RewriteCond %{REQUEST_URI} [A-Z]
+RewriteCond %{REQUEST_FILENAME} !-s
+RewriteRule (.*) /rewrite-strtolower.php?rewrite-strtolower-url=$1 [QSA,L]
+
+# 5. Кастомная страница 404
+ErrorDocument 404 /404.html

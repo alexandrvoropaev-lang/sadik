@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@import "@fontsource/montserrat-alternates/400.css";
+@import "@fontsource/montserrat-alternates/600.css";
+@import "@fontsource/montserrat-alternates/700.css";
+@import "swiper/css";
+
+@theme {
+  --font-sans: "Montserrat Alternates", system-ui, sans-serif;
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 640px;
+  --breakpoint-lg: 960px;
+  --breakpoint-xl: 1200px;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, #e4e6ec 1px, transparent 1px),
+    linear-gradient(to bottom, #e4e6ec 1px, transparent 1px);
+  background-size: 24px 24px;
+  filter: blur(1px);
+}
+
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .7s ease, transform .7s ease;
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.hero-float {
+  animation: hero-float 3.5s ease-in-out infinite;
+}
+
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.hover-lift {
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.hover-lift:hover {
+  transform: scale(1.04);
+  box-shadow: 0 10px 24px rgba(246, 150, 0, .35);
+}
+
+.nav-arrow {
+  transition: transform .25s ease;
+}
+
+.nav-item:hover .nav-arrow {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .hero-float { animation: none; }
+}

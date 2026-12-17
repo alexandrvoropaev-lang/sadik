@@ -1,0 +1,346 @@
+---
+import { reviewsData, platformsData } from '../data/reviews';
+import type { ReviewItem, PlatformTab } from '../data/reviews';
+import 'swiper/css';
+interface Props {
+  title?: string;
+  reviews?: ReviewItem[];
+  platforms?: PlatformTab[];
+  tags?: string[];
+  totalRating?: string;
+  totalCount?: string;
+}
+
+const {
+  title = 'Отзывы наших пациентов',
+  reviews = reviewsData,
+  platforms = platformsData,
+  tags = Array.from(new Set(reviews.flatMap(r => r.tags || []))),
+  totalRating = '5.0',
+  totalCount = '229 отзывов',
+} = Astro.props;
+---
+
+<section class="rev-section" id="reviews" data-reviews-section>
+<div class="rev-wave" aria-hidden="true"></div>
+  <div class="rev-container">
+    {title && <h2 class="rev-title">{title}</h2>}
+
+    <div class="rev-header-row">
+      <div class="rev-total-rating">
+        <span>{totalRating}</span>
+        <span class="star">★</span>
+        <span class="divider">|</span>
+        <span class="count">{totalCount}</span>
+      </div>
+      
+      <div class="rev-tabs" data-platform-tabs>
+        {platforms.map((platform, index) => (
+          <button 
+            class:list={['rev-tab', { 'active': index === 0 }]} 
+            data-target={platform.id}
+          >
+            {platform.label} {platform.rating && <span>{platform.rating}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="rev-tags" data-tag-filters>
+      {tags.map(tag => (
+        <button class="rev-tag" data-tag={tag}>{tag}</button>
+      ))}
+    </div>
+
+    <div class="swiper rev-swiper">
+      <div class="swiper-wrapper" data-reviews-wrapper>
+        {reviews.map((review) => {
+          const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+          
+          const platformInfo = platforms.find(p => p.id === review.platform);
+          const avatarColor = platformInfo?.avatarColor || 'blue';
+          const platformLabel = platformInfo?.label || review.platform;
+          const platformUrl = platformInfo?.url;
+
+          // ФОРМАТИРУЕМ ДАТУ ИЗ 2024-10-28 В 28.10.2024
+          const formattedDate = review.dateIso 
+            ? review.dateIso.split('-').reverse().join('.') 
+            : review.date;
+          
+          return (
+            <div class="swiper-slide" data-review-id={review.id} data-platform={review.platform} data-tags={review.tags?.join(',') || ''}>
+              <article class="rev-card">
+                <div class="rev-card-header">
+                  <div class="rev-avatar-wrap">
+                    <div class={`rev-avatar rev-avatar--${avatarColor}`}>{review.initial}</div>
+                    <div class={`rev-platform-badge ${platformInfo?.platformClass || ''}`}>
+                      {platformInfo?.platformLogo ? (
+                        <img src={platformInfo.platformLogo} alt={platformLabel} />
+                      ) : (
+                        platformLabel.charAt(0)
+                      )}
+                    </div>
+                  </div>
+                  <div class="rev-author-info">
+                    <div class="rev-author-name">{review.name}</div>
+                    <div class="rev-date-source">
+                      {formattedDate} на <a 
+                        href={platformUrl || '#'} 
+                        target={platformUrl ? '_blank' : undefined} 
+                        rel={platformUrl ? 'nofollow noopener noreferrer' : undefined}
+                      >{platformLabel}</a>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="rev-stars">{stars}</div>
+                
+                <div class="rev-text" data-review-text set:html={review.text}></div>
+                
+                <button class="rev-read-more" type="button">Читать далее</button>
+              </article>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <div class="rev-controls">
+      <button type="button" class="rev-arrow rev-arrow--prev" aria-label="Назад">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </button>
+      <div class="rev-progress">
+        <div class="rev-progress-bar"></div>
+      </div>
+      <button type="button" class="rev-arrow rev-arrow--next" aria-label="Вперёд">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+
+ 
+  </div>
+</section>
+
+<style is:global>
+  .rev-section { position: relative; }
+.rev-wave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  background-repeat: repeat-x;
+  background-size: 60px 20px;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='20'%3E%3Cpath d='M0 10Q15 0 30 10T60 10' fill='none' stroke='%23f69600' stroke-width='2'/%3E%3C/svg%3E");
+}
+  .rev-section { padding: 70px 0; background: #fff; scroll-margin-top: -30px; }
+  .rev-container { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+.rev-title { font-family: 'Montserrat Alternates', sans-serif; font-weight: 700; font-size: clamp(28px, 3vw, 44px); line-height: 1.1; text-transform: uppercase; text-align: center; margin-bottom: 40px; color: #2c3e50; }
+  .rev-header-row { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+  .rev-total-rating { display: flex; align-items: center; gap: 8px; background: #f4f5f7; padding: 6px 12px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 14px; white-space: nowrap; flex-shrink: 0; color:#8c0000; }
+  .rev-total-rating .star { color: #f5b000; font-size: 18px; line-height: 1; }
+  .rev-total-rating .divider { color: #c8d0d8; }
+  .rev-total-rating .count { color: #2c3e50; font-weight: 500; }
+  .rev-tabs { display: flex; flex-wrap: wrap; gap: 16px; }
+  .rev-tab { background: none; border: none; font-family: 'Montserrat', sans-serif; font-size: 14px; color: #2c3e50; cursor: pointer; padding: 0; transition: color 0.2s; white-space: nowrap; }
+  .rev-tab:hover { color: #007aff; }
+  .rev-tab.active { font-weight: 600; }
+  .rev-tab span { font-size: 12px; color: #5a6b7a; margin-left: 4px; }
+  .rev-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; justify-content: center; }
+  .rev-tag { background: #fff; border: 1px solid #e1e5ea; border-radius: 20px; padding: 8px 16px; font-family: 'Montserrat', sans-serif; font-size: 14px; color: #5a6b7a; cursor: pointer; transition: all 0.2s; }
+  .rev-tag:hover { border-color: #c8ad8c; color: #2c3e50; }
+  .rev-tag.active { background: #2c3e50; color: #fff; border-color: #2c3e50; }
+  .rev-swiper { overflow: hidden; padding-bottom: 20px; }
+  .rev-swiper .swiper-wrapper { align-items: flex-start; }
+  .rev-swiper .swiper-slide { height: auto; }
+.rev-card { background: #eceef1; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; height: auto; transition: box-shadow 0.2s; }
+  .rev-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+  .rev-card-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .rev-avatar-wrap { position: relative; width: 48px; height: 48px; flex-shrink: 0; }
+  .rev-avatar { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 500; color: #fff; }
+  .rev-avatar--yellow { background: #f4d06f; color: #8c6a00; }
+  .rev-avatar--peach { background: #f4b07c; color: #8c4200; }
+  .rev-avatar--red { background: #f47c7c; color: #8c0000; }
+  .rev-avatar--blue { background: #7cbaf4; color: #00468c; }
+
+  .rev-platform-badge { 
+    position: absolute; bottom: -6px; right: -6px; width: 24px; height: 24px; 
+    display: flex; align-items: center; justify-content: center; 
+    font-size: 12px; font-weight: bold; color: #2c3e50; 
+  }
+  .rev-platform-badge img { width: 100%; height: 100%; object-fit: contain; }
+
+  .rev-author-info { display: flex; flex-direction: column; gap: 4px; }
+  .rev-author-name { font-family: 'Montserrat', sans-serif; font-weight: 500; font-size: 16px; color: #2c3e50; }
+  .rev-date-source { font-family: 'Montserrat', sans-serif; font-size: 13px; color: #5a6b7a; }
+  .rev-date-source a { color: #007aff; text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+  .rev-date-source a:hover { border-color: #007aff; }
+  .rev-stars { color: #f5b000; font-size: 16px; letter-spacing: 2px; margin-bottom: 12px; }
+  .rev-text { font-family: 'Montserrat', sans-serif; font-size: 15px; line-height: 1.5; color: #2c3e50; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; transition: all 0.3s ease; }
+  .rev-text.expanded { -webkit-line-clamp: unset; display: block; }
+  .rev-read-more { background: none; border: none; color: #2c3e50; font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; padding: 0; text-align: left; align-self: flex-start; margin-top: auto; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+  .rev-read-more:hover { border-color: #2c3e50; }
+  .rev-empty { text-align: center; padding: 40px 20px; font-family: 'Montserrat', sans-serif; color: #5a6b7a; font-size: 16px; width: 100%; }
+  .rev-controls { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+  .rev-arrow { width: 40px; height: 40px; border: none; background: transparent; color: #a0b9e4; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex-shrink: 0; transition: color 0.2s, opacity 0.2s; }
+  .rev-arrow:hover { color: #7f9cd6; }
+  .rev-arrow.swiper-button-disabled { opacity: 0.3; pointer-events: none; }
+  .rev-progress { position: relative; height: 2px; flex: 1; background: #e8e2d8; overflow: hidden; border-radius: 1px; }
+  .rev-progress-bar { position: absolute; top: 0; left: 0; height: 100%; width: 0; background: #2c3e50; transition: left 0.35s ease, width 0.35s ease; }
+  .rev-bottom-actions { display: flex; justify-content: center; margin-top: 30px; }
+  .rev-btn-submit { display: inline-block; background: #a0b9e4; color: #fff; padding: 16px 40px; border-radius: 1px; text-decoration: none; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; transition: background 0.2s, transform 0.2s; border: none; cursor: pointer; text-align: center; }
+  .rev-btn-submit:hover { background: #8ba7d6; }
+
+  @media (max-width: 768px) {
+    .rev-section { padding: 40px 0; }
+    .rev-container { padding: 0 24px; }
+    .rev-title { font-size: 28px; margin-bottom: 24px; }
+    .rev-header-row { flex-direction: column; align-items: center; gap: 16px; }
+    .rev-tabs { gap: 12px; overflow-x: auto; padding-bottom: 8px; width: 100%; flex-wrap: nowrap; justify-content: flex-start; }
+    .rev-tabs::-webkit-scrollbar { display: none; }
+    .rev-tab { white-space: nowrap; font-size: 14px; }
+    .rev-tags { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 8px; margin-bottom: 20px; }
+    .rev-tags::-webkit-scrollbar { display: none; }
+    .rev-tag { white-space: nowrap; font-size: 12px; padding: 6px 12px; }
+    .rev-card { padding: 20px; }
+    .rev-btn-submit { width: auto; padding: 14px 30px; }
+  }
+</style>
+
+<script>
+  import Swiper from 'swiper/bundle';
+
+  function initReviews() {
+    document.querySelectorAll('[data-reviews-section]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const wrapper = root.querySelector('[data-reviews-wrapper]') as HTMLElement;
+      const prevBtn = root.querySelector('.rev-arrow--prev');
+      const nextBtn = root.querySelector('.rev-arrow--next');
+      const barEl = root.querySelector('.rev-progress-bar') as HTMLElement | null;
+      const tabs = root.querySelectorAll('.rev-tab');
+      const tagBtns = root.querySelectorAll('.rev-tag');
+
+      const originalSlides = Array.from(wrapper.children, (el) => el.cloneNode(true) as HTMLElement);
+
+      let currentPlatform = 'all';
+      let currentTag = 'all';
+      let swiperInstance: Swiper | null = null;
+
+      function updateProgress(sw: Swiper) {
+        if (!barEl) return;
+        const spv = Number(sw.params.slidesPerView) || 1;
+        const total = sw.slides.filter((s) => !s.classList.contains('swiper-slide-duplicate')).length;
+        const maxIndex = Math.max(0, total - spv);
+        const pos = Math.min(sw.realIndex, maxIndex);
+
+        barEl.style.width = (Math.min(spv, total) / total) * 100 + '%';
+        barEl.style.left = (pos / total) * 100 + '%';
+      }
+
+      function initSwiper() {
+        if (swiperInstance) {
+          swiperInstance.destroy(true, true);
+          swiperInstance = null;
+        }
+
+        const filteredSlides = originalSlides.filter((slide) => {
+          const slidePlatform = slide.getAttribute('data-platform');
+          const slideTags = (slide.getAttribute('data-tags') || '').split(',');
+
+          const matchPlatform = currentPlatform === 'all' || slidePlatform === currentPlatform;
+          const matchTag = currentTag === 'all' || slideTags.includes(currentTag);
+
+          return matchPlatform && matchTag;
+        });
+
+        if (filteredSlides.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'rev-empty';
+          empty.textContent = 'По выбранным фильтрам отзывов пока нет.';
+          wrapper.replaceChildren(empty);
+          if (barEl) barEl.style.width = '0';
+          return;
+        }
+
+        wrapper.replaceChildren(...filteredSlides.map((s) => s.cloneNode(true) as HTMLElement));
+
+        swiperInstance = new Swiper(root.querySelector('.rev-swiper') as HTMLElement, {
+          slidesPerView: 1,
+          spaceBetween: 20,
+          speed: 600,
+          grabCursor: true,
+          loop: filteredSlides.length > 4,
+          watchOverflow: true,
+          navigation: {
+            prevEl: prevBtn,
+            nextEl: nextBtn,
+          },
+          breakpoints: {
+            768: { slidesPerView: 2, spaceBetween: 24 },
+            1024: { slidesPerView: 3, spaceBetween: 24 },
+            1200: { slidesPerView: 4, spaceBetween: 24 },
+          },
+          on: {
+            init(sw) { updateProgress(sw); },
+            slideChange(sw) { updateProgress(sw); },
+            resize(sw) { updateProgress(sw); },
+          },
+        });
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          tabs.forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          currentPlatform = tab.getAttribute('data-target') || 'all';
+
+          currentTag = 'all';
+          tagBtns.forEach((t) => t.classList.remove('active'));
+
+          initSwiper();
+        });
+      });
+
+      tagBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tagValue = btn.getAttribute('data-tag') || 'all';
+
+          if (currentTag === tagValue) {
+            currentTag = 'all';
+            btn.classList.remove('active');
+          } else {
+            currentTag = tagValue;
+            tagBtns.forEach((t) => t.classList.remove('active'));
+            btn.classList.add('active');
+          }
+
+          initSwiper();
+        });
+      });
+
+      root.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement;
+        if (target.classList.contains('rev-read-more')) {
+          const textEl = target.previousElementSibling;
+
+          if (textEl && textEl.hasAttribute('data-review-text')) {
+            textEl.classList.toggle('expanded');
+            target.textContent = textEl.classList.contains('expanded') ? 'Свернуть' : 'Читать далее';
+          }
+        }
+      });
+
+      initSwiper();
+    });
+  }
+
+initReviews();
+  document.addEventListener('astro:page-load', initReviews);
+</script>

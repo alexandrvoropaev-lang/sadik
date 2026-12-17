@@ -1,0 +1,168 @@
+---
+import { Image } from 'astro:assets';
+import type { uslugi as UslugiData } from '../data/uslugi';
+
+interface Props {
+  data: typeof UslugiData;
+}
+
+const { data } = Astro.props;
+---
+
+<section class="uslugi-section relative bg-[#f69600] py-16 lg:py-24">
+  <svg class="absolute inset-x-0 -top-8 h-8 w-full text-[#f69600]" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="currentColor" d="M0,60 C240,0 480,0 720,30 C960,60 1200,60 1440,0 L1440,60 Z" />
+  </svg>
+  <svg class="absolute inset-x-0 -bottom-8 h-8 w-full rotate-180 text-[#f69600]" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="currentColor" d="M0,60 C240,0 480,0 720,30 C960,60 1200,60 1440,0 L1440,60 Z" />
+  </svg>
+
+<div class="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <h2 class="text-3xl font-black leading-tight text-white sm:text-4xl xl:text-5xl">{data.title}</h2>
+    {data.lead && (
+      <p class="mt-4 max-w-[720px] text-base leading-relaxed text-white/90 sm:text-lg">{data.lead}</p>
+    )}
+
+    <div class="uslugi-swiper swiper mt-8 pt-4 pb-4">
+      <div class="swiper-wrapper">
+        {data.cards.map((card) => (
+          <div class="swiper-slide">
+            <article class="uslugi-card group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white">
+                          <div class="uslugi-card__media aspect-[16/9] overflow-hidden rounded-t-2xl">
+                <Image src={card.image} alt={card.title} class="h-full w-full object-cover" />
+              </div>
+<div class="flex flex-1 flex-col p-5">
+  <h3 class="text-base font-bold uppercase text-[#2b2b2b] sm:text-lg">{card.title}</h3>
+  <p class="mt-2 mb-6 text-sm text-gray-600 sm:text-base">{card.text}</p>
+  <a href={card.href} class="mt-auto block rounded-full bg-[#e3f6fc] py-3 text-center font-semibold text-[#2bb5e0] transition hover:bg-[#33c433] hover:text-white">{data.buttonText}</a>
+</div>
+            </article>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import Swiper from 'swiper/bundle';
+
+  new Swiper('.uslugi-swiper', {
+    slidesPerView: 1.15,
+    spaceBetween: 16,
+    breakpoints: {
+      640: { slidesPerView: 2.1, spaceBetween: 20 },
+      960: { enabled: false },
+    },
+  });
+  /* 3D-наклон за курсором — только мышь и только от 960px */
+  if (window.matchMedia('(hover: hover) and (min-width: 960px)').matches) {
+    const MAX_TILT = 8;
+
+    document.querySelectorAll<HTMLElement>('.uslugi-card').forEach((card) => {
+      let raf = 0;
+      let rx = 0;
+      let ry = 0;
+
+      const apply = () => {
+        raf = 0;
+        card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-8px)`;
+      };
+
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        rx = -py * MAX_TILT;
+        ry = px * MAX_TILT;
+        if (!raf) raf = requestAnimationFrame(apply);
+      });
+
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = '';
+      });
+    });
+  }
+</script>
+
+<style>
+  /* ---------- карточка: база ---------- */
+  .uslugi-card {
+    position: relative;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .uslugi-card__media img {
+    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* нижняя полоса — на всех устройствах */
+  .uslugi-card::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: #33c433;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+  }
+
+  /* сенсорные экраны: только полоса по нажатию, без подъёма и тени */
+  @media (hover: none) {
+    .uslugi-card:active::after {
+      transform: scaleX(1);
+    }
+  }
+
+  /* мышь: отрыв от фона */
+  @media (hover: hover) {
+    .uslugi-card:hover,
+    .uslugi-card:focus-within {
+      transform: translateY(-8px);
+      box-shadow:
+        0 24px 44px -18px rgba(102, 38, 0, 0.55),
+        0 10px 20px -12px rgba(102, 38, 0, 0.4);
+    }
+
+    .uslugi-card:hover .uslugi-card__media img,
+    .uslugi-card:focus-within .uslugi-card__media img {
+      transform: scale(1.07);
+    }
+
+    .uslugi-card:hover::after,
+    .uslugi-card:focus-within::after {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .uslugi-card,
+    .uslugi-card::after,
+    .uslugi-card__media img {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .uslugi-swiper {
+      overflow: visible;
+    }
+
+    .uslugi-swiper .swiper-wrapper {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.5rem;
+      transform: none !important;
+    }
+
+    .uslugi-swiper .swiper-slide {
+      width: auto !important;
+      margin-right: 0 !important;
+    }
+  }
+</style>

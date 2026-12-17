@@ -1,0 +1,127 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Item {
+  title: string;
+  text: string;
+  image?: ImageMetadata;
+}
+
+interface Props {
+  data: {
+    kicker: string;
+    titleTop: string;
+    titleBottom: string;
+    titleAccent: string;
+    text: string;
+    media?: ImageMetadata;
+    items: Item[];
+  };
+}
+
+const { data } = Astro.props;
+const lineColors = ['#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff'];
+---
+
+<section class="features-bg relative z-10 bg-[#f69600] py-12 text-white md:py-16 lg:py-24">
+  <div class="features-wave-top" aria-hidden="true"></div>
+  <div class="features-wave-bottom" aria-hidden="true"></div>
+
+  <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+    <div class="lg:grid lg:grid-cols-2 lg:gap-16">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] sm:text-sm">{data.kicker}</p>
+        <h2 class="mt-4 text-4xl font-black leading-[1.05] sm:text-5xl xl:text-6xl">
+          {data.titleTop}<br />
+          {data.titleBottom}<span class="text-[#fff3dc]">{data.titleAccent}</span>
+        </h2>
+      </div>
+      <p class="mt-6 text-base leading-relaxed sm:text-lg lg:mt-0 lg:self-end">{data.text}</p>
+    </div>
+
+    <div class="mt-10 lg:mt-16 lg:grid lg:grid-cols-2 lg:gap-16">
+      <!-- колонка с картинкой: на десктопе картинка залипает при прокрутке -->
+      <div class="feature-media-cell">
+        <div class="feature-media">
+          {data.media ? (
+            <Image
+              src={data.media}
+              alt=""
+              width={800}
+              height={600}
+              class="aspect-[4/3] w-full rounded-3xl object-cover"
+              loading="lazy"
+            />
+          ) : (
+            <div class="aspect-[4/3] w-full rounded-3xl bg-white/25" aria-hidden="true"></div>
+          )}
+        </div>
+      </div>
+
+      <!-- колонка с преимуществами: первые 4 видны сразу, остальные открываются прокруткой -->
+      <div class="mt-10 grid gap-x-8 gap-y-10 md:mt-12 md:grid-cols-2 lg:mt-0">
+        {data.items.map((item, i) => (
+          <div
+            class:list={[
+              'pt-6 text-center md:text-left',
+              i === 1 && 'border-t-2 md:border-t-0',
+              i > 1 && 'border-t-2',
+            ]}
+            style={i > 0 ? `border-color: ${lineColors[i % lineColors.length]}` : undefined}
+          >
+            <div class="mx-auto flex h-[100px] w-[100px] items-center justify-center md:mx-0 lg:h-[150px] lg:w-[150px]">
+              {item.image && (
+                <Image
+                  src={item.image}
+                  alt=""
+                  width={320}
+                  height={320}
+                  class="h-full w-full object-contain"
+                  loading="lazy"
+                />
+              )}
+            </div>
+            <h3 class="mt-5 text-xl font-black sm:text-2xl">{item.title}</h3>
+            <p class="mt-3 text-sm leading-relaxed sm:text-base">{item.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .features-wave-top,
+  .features-wave-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background-repeat: repeat-x;
+    background-size: 60px 20px;
+    pointer-events: none;
+  }
+
+  .features-wave-top {
+    bottom: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='20'%3E%3Cpath d='M0 20V10Q15 0 30 10T60 10V20Z' fill='%23f69600'/%3E%3C/svg%3E");
+  }
+
+  .features-wave-bottom {
+    top: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='20'%3E%3Cpath d='M0 0V10Q15 20 30 10T60 10V0Z' fill='%23f69600'/%3E%3C/svg%3E");
+  }
+
+  /* залипание картинки только на десктопе */
+  @media (min-width: 1024px) {
+    .feature-media-cell {
+      display: block;
+    }
+
+    .feature-media {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+</style>

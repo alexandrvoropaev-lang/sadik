@@ -1,0 +1,205 @@
+---
+// Фиксированная кнопка «Наверх». По умолчанию белая, на светлых секциях — зелёная.
+---
+
+<button
+  class="btt"
+  type="button"
+  aria-label="Наверх"
+  data-back-to-top
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M6 14l6-6 6 6" />
+  </svg>
+</button>
+
+<style>
+  .btt {
+    --btt-size: 60px;
+    --btt-bottom: 14px;
+    --btt-right: 30px;
+    --btt-accent: #33c433;
+
+    position: fixed;
+    right: var(--btt-right);
+    bottom: var(--btt-bottom);
+    z-index: 90;
+
+    width: var(--btt-size);
+    height: var(--btt-size);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    cursor: pointer;
+
+    background: transparent;
+    color: #fff;
+    box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.35);
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition:
+      opacity .25s ease,
+      transform .25s ease,
+      background-color .2s ease,
+      border-color .2s ease,
+      color .2s ease,
+      box-shadow .2s ease,
+      visibility 0s linear .25s;
+  }
+
+  .btt[data-visible] {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition:
+      opacity .25s ease,
+      transform .25s ease,
+      background-color .2s ease,
+      border-color .2s ease,
+      color .2s ease,
+      box-shadow .2s ease,
+      visibility 0s;
+  }
+
+  /* светлая секция — зелёная кнопка */
+  .btt[data-tone="light"] {
+    border-color: var(--btt-accent);
+    color: var(--btt-accent);
+    box-shadow: 0 10px 26px -12px rgba(51, 196, 51, 0.55);
+  }
+
+  .btt[data-visible]:hover {
+    transform: translateY(-3px);
+  }
+
+  .btt[data-visible]:hover {
+    background: rgba(255, 255, 255, .14);
+  }
+
+  .btt[data-tone="light"][data-visible]:hover {
+    background: rgba(51, 196, 51, .12);
+    background: color-mix(in srgb, var(--btt-accent) 12%, transparent);
+  }
+
+  .btt:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .btt svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .2s ease;
+  }
+
+  .btt[data-visible]:hover svg {
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 720px) {
+    .btt {
+      --btt-size: 48px;
+      --btt-bottom: 16px;
+      --btt-right: 16px;
+    }
+    .btt svg { width: 22px; height: 22px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btt,
+    .btt[data-visible],
+    .btt svg { transition: none; }
+    .btt[data-visible]:hover,
+    .btt[data-visible]:hover svg { transform: none; }
+  }
+</style>
+
+<script>
+  (function () {
+    if (document.documentElement.dataset.bttReady === '1') return;
+    document.documentElement.dataset.bttReady = '1';
+
+    const THRESHOLD = 600;
+    let ticking = false;
+
+    const getBtn = () => document.querySelector<HTMLButtonElement>('[data-back-to-top]');
+
+    function parseRgba(value: string): [number, number, number, number] | null {
+      const m = value.match(/rgba?\(([^)]+)\)/);
+      if (!m) return null;
+      const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+      if (p.length < 3) return null;
+      return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+    }
+
+    function backgroundAt(el: Element): [number, number, number, number] | null {
+      let node: Element | null = el;
+      while (node) {
+        const rgba = parseRgba(getComputedStyle(node).backgroundColor);
+        if (rgba && rgba[3] > 0.5) return rgba;
+        node = node.parentElement;
+      }
+      return null;
+    }
+
+    /* «light» = под кнопкой почти белый фон, значит кнопку красим в зелёный */
+    function toneUnderButton(btn: HTMLButtonElement): 'light' | 'dark' {
+      const rect = btn.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const under = document.elementsFromPoint(x, y).find((el) => !btn.contains(el));
+      const bg = under ? backgroundAt(under) : null;
+
+      if (bg) {
+        const [r, g, b] = bg;
+        const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+        /* белый и близкие к нему оттенки: ярко и почти без цвета */
+        return luminance > 0.8 && chroma < 40 ? 'light' : 'dark';
+      }
+
+      /* фон не определился — страница светлая, значит зелёная */
+      return 'light';
+    }
+
+    function update() {
+      ticking = false;
+      const btn = getBtn();
+      if (!btn) return;
+
+      const visible = window.scrollY > THRESHOLD;
+      if (visible !== btn.hasAttribute('data-visible')) {
+        btn.toggleAttribute('data-visible', visible);
+      }
+      if (!visible) return;
+      btn.dataset.tone = toneUnderButton(btn);
+    }
+
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    document.addEventListener('astro:page-load', update);
+    update();
+
+    document.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest('[data-back-to-top]');
+      if (!btn) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  })();
+</script>

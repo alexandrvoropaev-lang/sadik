@@ -1,0 +1,237 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import directorPhoto from '../assets/images/director.png';
+import Butterfly from './Butterfly.astro';
+
+interface Card {
+  title: string;
+  address: string;
+  hasPhoto: boolean;
+  image?: ImageMetadata;
+  href: string;
+  branch: string;
+}
+
+interface Props {
+  data: {
+    quote: string;
+    name: string;
+    role: string;
+    text: string;
+    buttonText: string;
+    buttonHref: string;
+    cardButtonText: string;
+    cardLinkText: string;
+    cards: Card[];
+  };
+}
+
+const { data } = Astro.props;
+
+/** «Под солнышком» — неразрывно, остаток названия переносится */
+const splitCardTitle = (title: string) => {
+  const i = title.indexOf('»');
+  if (i === -1) return { lead: title, tail: '' };
+  return { lead: title.slice(0, i + 1), tail: title.slice(i + 1) };
+};
+---
+
+<section class="director-section relative z-30 bg-white pb-16 lg:pb-24">
+  <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+    <div class="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
+      <!-- фото: на десктопе уходит вверх на предыдущую (оранжевую) секцию, z-index ниже карточек -->
+      <div class="director-photo relative z-10 -mt-14 sm:-mt-20 lg:-mt-40">
+        <div class="director-photo-inner">
+          <Image src={directorPhoto} alt={data.name} class="h-full w-full object-contain" />
+        </div>
+      </div>
+
+      <div class="relative z-20 text-center lg:text-left">
+<h2 class="text-2xl font-black uppercase text-[#33c433] sm:text-3xl xl:text-4xl">{data.name}</h2>
+<p class="mt-1 text-sm font-semibold text-[#33c433] sm:text-base">{data.role}</p>
+<p class="director-quote mt-6 text-base leading-relaxed text-gray-600 sm:text-lg" data-quote={data.quote}>{data.text}</p>
+        <a href={data.buttonHref} class="mt-8 inline-block rounded-full bg-[#33c433] px-8 py-3 font-semibold uppercase text-white transition hover:opacity-90">{data.buttonText}</a>
+      </div>
+    </div>
+
+    <div class="director-swiper swiper">
+      <div class="swiper-wrapper">
+{data.cards.map((card) => {
+  const { lead, tail } = splitCardTitle(card.title);
+
+  return (
+    <div class="swiper-slide">
+      <article
+        class:list={[
+          'director-card group relative flex h-full flex-col overflow-hidden rounded-2xl p-6 transition duration-500 ease-out hover:-translate-y-2 hover:shadow-xl hover:text-black',
+          card.hasPhoto
+            ? 'text-white'
+            : 'border border-gray-200 bg-white text-[#2b2b2b] shadow-sm hover:border-transparent hover:bg-[#f4fbf4]',
+        ]}
+      >
+        {card.hasPhoto && card.image && (
+          <>
+            <div class="absolute inset-0">
+              <Image src={card.image} alt={card.title} class="h-full w-full object-cover" />
+            </div>
+            <div class="absolute inset-0 bg-black/40 transition-colors duration-500 ease-out group-hover:bg-white/75"></div>
+          </>
+        )}
+        <div class="relative flex h-full flex-col">
+<h3 class="text-xl font-bold">
+  <span class="block whitespace-nowrap">{lead}</span>
+  <span class="block">{tail.trim()}</span>
+</h3>
+          <div class="mt-auto pt-16">
+            <p class="flex items-start gap-2 text-base font-semibold">
+              <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z" /><circle cx="12" cy="10" r="3" /></svg>
+              {card.address}
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-4">
+              <a
+                href={card.href}
+                data-open-modal="modal-appointment"
+                data-branch={card.branch}
+                aria-label={`Запись в ${card.title}`}
+                class="rounded-full bg-[#33c433] px-6 py-3 font-semibold text-white transition group-hover:opacity-90"
+              >{data.cardButtonText}</a>
+              <a href={card.href} class="text-sm font-medium underline-offset-4 hover:underline">{data.cardLinkText}</a>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  );
+})}
+      </div>
+    </div>
+  </div>
+  <Butterfly />
+</section>
+
+<script>
+  import Swiper from 'swiper/bundle';
+
+  new Swiper('.director-swiper', {
+    slidesPerView: 1.15,
+    spaceBetween: 16,
+    breakpoints: {
+      640: { slidesPerView: 2.1, spaceBetween: 20 },
+      960: { enabled: false },
+    },
+  });
+
+  function initDirectorParallax() {
+    const section = document.querySelector<HTMLElement>('.director-section');
+    const photo = document.querySelector<HTMLElement>('.director-photo');
+    if (!section || !photo || photo.dataset.parallaxReady === '1') return;
+    photo.dataset.parallaxReady = '1';
+
+    const mqDesktop = window.matchMedia('(min-width: 1024px)');
+    const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      if (mqDesktop.matches || mqReduce.matches) {
+        photo.style.transform = '';
+        return;
+      }
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      /* -1 — секция только вошла снизу, +1 — уже ушла вверх */
+      const progress = (vh / 2 - (rect.top + rect.height / 2)) / vh;
+      const shift = Math.max(-40, Math.min(40, -progress * 64));
+      photo.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
+    };
+
+    const request = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    mqDesktop.addEventListener('change', request);
+    mqReduce.addEventListener('change', request);
+    update();
+  }
+
+  initDirectorParallax();
+  document.addEventListener('astro:page-load', initDirectorParallax);
+</script>
+
+<style>
+  /* вертикальный overflow не режем — фото должно выходить на секцию сверху,
+     а горизонтальный обрезаем, чтобы бабочка не давала полосу прокрутки */
+  .director-section {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .director-swiper {
+    position: relative;
+    z-index: 20;
+    margin-top: 3.5rem;
+    margin-bottom: -1rem;
+    padding: 1rem 0;
+  }
+
+  .director-card {
+    min-height: 16rem;
+  }
+
+  @media (min-width: 960px) {
+    .director-swiper {
+      margin-top: -6rem;
+      margin-bottom: 0;
+      overflow: visible;
+    }
+
+    .director-swiper .swiper-wrapper {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+      transform: none !important;
+    }
+
+    .director-swiper .swiper-slide {
+      width: auto !important;
+      margin-right: 0 !important;
+    }
+  }
+  @media (min-width: 1024px) {
+    .director-photo-inner {
+      position: relative;
+    }
+
+    .director-photo-inner::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 180px;
+      background: linear-gradient(to top, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+    }
+  }
+  .director-quote::before,
+.director-quote::after {
+  color: #f69600;
+  font-weight: 900;
+  font-size: 1.85em;
+  line-height: 0;
+  letter-spacing: 0;
+}
+
+.director-quote::before {
+ content: '"';
+  margin-right: 0.1em;
+}
+
+.director-quote::after {
+ content: '"';
+  margin-left: 0.1em;
+}
+</style>

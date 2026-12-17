@@ -1,11 +1,41 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import Features from '../components/Features.astro';
+import Director from '../components/Director.astro';
+import Uslugi from '../components/Uslugi.astro';
+import Pricing from '../components/Pricing.astro';
+import ReviewsCarousel from '../components/ReviewsCarousel.astro';
+import Faq from '../components/Faq.astro';
+import { pricing } from '../data/pricing';
+import { uslugi } from '../data/uslugi';
+import { hero } from '../data/hero';
+import { features } from '../data/features';
+import { director } from '../data/director';
+import { site } from '../data/site';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const slides = hero.slides;
+
+// Импортируем подготовленные отзывы для главной страницы
+import { homeReviews, platformsData } from '../data/reviews';
+const uniqueHomePlatformIds = [...new Set(homeReviews.map(r => r.platform))];
+const homePlatforms = platformsData.filter(p => 
+  p.id === 'all' || uniqueHomePlatformIds.includes(p.id)
+);
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Частный детский сад в Курске" description="Частный детский сад для детей от 1 года: развивающие занятия, английский язык, психолог и логопед, пятиразовое питание. Три филиала в Курске, пробный день." noindex>
+  <Hero slides={slides} />
+  <Features data={features} />
+  <Director data={director} />
+  <Uslugi data={uslugi} />
+  <Pricing data={pricing} />
+   <ReviewsCarousel 
+      title="Отзывы" 
+      reviews={homeReviews}
+      platforms={homePlatforms}
+      totalRating="4.9"
+      totalCount="143 отзыва"
+    />
+	<Faq />
 </Layout>

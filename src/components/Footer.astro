@@ -1,0 +1,172 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/images/logo-w.svg';
+
+interface Link {
+  label: string;
+  href: string;
+}
+
+interface SocialLink {
+  id: string;
+  label: string;
+  href: string;
+  iconSrc: string;
+}
+
+interface Props {
+  logoText: string;
+  email: string;
+  phone: string;
+  data: {
+    about: string;
+    areas: string;
+    columns: { title: string; links: Link[] }[];
+    cta: { title: string; text: string; label: string; href: string; branches: string[] };
+    social: SocialLink[];
+    legal: Link[];
+    copyright: string;
+  };
+}
+
+const { logoText, email, phone, data } = Astro.props;
+const phoneHref = 'tel:' + phone.replace(/[^\d+]/g, '');
+const isExternal = (href: string) => /^https?:/i.test(href);
+---
+
+<footer class="footer-bg relative text-white">
+  <div class="footer-wave" aria-hidden="true"></div>
+
+  <div class="mx-auto max-w-[1280px] px-4 pb-8 pt-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-6 border-b border-white/25 pb-6 sm:flex-row sm:items-center sm:justify-between lg:pb-4">
+      <Image src={logo} alt={logoText} class="h-20 w-auto lg:h-28" />
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <a href={`mailto:${email}`} class="rounded-full border border-white/40 px-6 py-3 text-center font-semibold hover:border-white">{email}</a>
+        <a href={phoneHref} class="rounded-full border border-white/40 px-6 py-3 text-center font-semibold hover:border-white">{phone}</a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-x-6 gap-y-8 py-10 lg:grid-cols-[1.2fr_1fr_1fr_1.2fr] lg:gap-8 lg:py-6">
+      <div class="col-span-2 flex flex-col lg:col-span-1">
+        <p class="text-base leading-relaxed text-white/90">{data.about}</p>
+        <p class="mt-4 text-sm leading-relaxed text-white/75">{data.areas}</p>
+
+        {data.social.length > 0 && (
+                  <ul class="footer-social mt-auto flex flex-wrap items-center gap-3 pt-6" aria-label="Мы в социальных сетях">
+            {data.social.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  target={isExternal(item.href) ? '_blank' : undefined}
+                  rel={isExternal(item.href) ? 'noopener noreferrer' : undefined}
+                  aria-label={item.label}
+                  class="footer-social__link"
+                >
+                        <img src={item.iconSrc} alt="" width="40" height="40" loading="lazy" decoding="async" class="footer-social__img" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {data.columns.map((column) => (
+        <nav aria-label={column.title}>
+          <h3 class="text-sm font-semibold sm:text-base">
+            {column.title.includes('<') ? (
+              <Fragment set:html={{ html: column.title }} />
+            ) : (
+              column.title
+            )}
+          </h3>
+          <ul class="mt-3 space-y-2 text-sm sm:mt-5 sm:space-y-3 sm:text-base">
+            {column.links.map((link) => (
+              <li>
+                <a href={link.href} class="text-white/85 hover:text-white">{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+
+      <div class="col-span-2 flex flex-col lg:col-span-1">
+        <h3 class="text-base font-semibold">{data.cta.title}</h3>
+        <p class="mt-4 text-white/85">{data.cta.text}</p>
+        <ul class="mt-4 space-y-2 text-sm text-white/90">
+          {data.cta.branches.map((address) => (
+            <li>{address}</li>
+          ))}
+        </ul>
+<div class="mt-auto pt-6">
+  <button
+    type="button"
+    data-open-modal="modal-appointment"
+    class="mt-6 inline-flex cursor-pointer items-center gap-3 rounded-full bg-white py-2 pl-6 pr-2 font-semibold text-[#1f7a1f] hover:opacity-90"
+  >
+    {data.cta.label}
+    <span class="grid h-9 w-9 place-items-center rounded-full bg-[#1f7a1f] text-white">
+      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8" /></svg>
+    </span>
+  </button>
+</div>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4 border-t border-white/25 pt-6 text-sm text-white/80 md:flex-row md:items-center md:justify-between">
+      <span>{data.copyright}</span>
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
+        {data.legal.map((item) => (
+          <a href={item.href} class="hover:text-white">{item.label}</a>
+        ))}
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-bg {
+    background: linear-gradient(180deg, #33c433 0%, #1f9a3a 100%);
+  }
+
+  .footer-wave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 20px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='20'%3E%3Cpath d='M0 20V10Q15 0 30 10T60 10V20Z' fill='%2333c433'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-size: 60px 20px;
+  }
+
+  .footer-social__link {
+    display: block;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+
+  .footer-social__link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .45);
+  }
+
+  .footer-social__link:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  .footer-social__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+   
+    object-fit: contain;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer-social__link { transition: none; }
+    .footer-social__link:hover { transform: none; }
+  }
+</style>

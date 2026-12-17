@@ -1,0 +1,179 @@
+---
+interface Shape {
+  type: string;
+  color: string;
+  size: number;
+  w?: number;
+  h?: number;
+  vb?: string;
+  top: string;
+  left: string;
+  dur: number;
+  delay: number;
+  parallax: number;
+}
+
+/* ============================================================
+   БЛОК 1 — БОЛЬШИЕ ЭКРАНЫ, от 1200px и шире (все 12 фигур)
+   Здесь правь top / left / size / color / dur / delay
+   ============================================================ */
+const shapesXl: Shape[] = [
+  // верхняя часть — над заголовком
+  { type: 'ring-triangle', color: '#e8c86a', size: 78, top: '14%', left: '18%', dur: 5.8, delay: 0, parallax: 0.14 },
+  { type: 'blob', color: '#b5d334', size: 48, top: '14%', left: '44%', dur: 5.2, delay: 0.7, parallax: 0.18 },
+  { type: 'square', color: '#cc5454', size: 26, top: '22%', left: '57%', dur: 4.4, delay: 1.3, parallax: 0.26 },
+  { type: 'ring-triangle', color: '#7090e2', size: 54, top: '29%', left: '48%', dur: 6.2, delay: 0.4, parallax: 0.11 },
+
+  { type: 'ring-triangle', color: '#d4cf76', size: 72, top: '63%', left: '91%', dur: 6.4, delay: 0.2, parallax: 0.13 },
+
+  // левый край
+  { type: 'circle', color: '#f07c1c', size: 44, top: '37%', left: '1%', dur: 5.4, delay: 1.1, parallax: 0.20 },
+  { type: 'ring-circle', color: '#cfd07a', size: 22, top: '54%', left: '42%', dur: 4.6, delay: 0.5, parallax: 0.16 },
+
+  // правый край — обрезаются границей
+  { type: 'blob', color: '#4cf86c', size: 64, top: '16%', left: '95%', dur: 5.6, delay: 0.9, parallax: 0.12 },
+  { type: 'ring-circle', color: '#5c56e1', size: 26, top: '78%', left: '67%', dur: 4.8, delay: 1.5, parallax: 0.24 },
+
+  // низ
+  { type: 'square', color: '#f69600', size: 28, top: '69%', left: '35%', dur: 4.2, delay: 0.6, parallax: 0.28 },
+
+  // полосы-волны у левого нижнего края, уходят за границу
+  { type: 'waves', color: '#e8dca8', size: 150, w: 150, h: 56, vb: '0 0 120 44', top: '74%', left: '-3%', dur: 6.8, delay: 0.3, parallax: 0.08 },
+];
+
+/* ============================================================
+   БЛОК 2 — СРЕДНИЕ ЭКРАНЫ, от 1024px до 1199px (6 фигур)
+   ============================================================ */
+const shapesMd: Shape[] = [
+  { type: 'ring-triangle', color: '#e8c86a', size: 64, top: '12%', left: '31%', dur: 5.8, delay: 0, parallax: 0.14 },
+  { type: 'square', color: '#f69600', size: 24, top: '72%', left: '36%', dur: 4.4, delay: 1.1, parallax: 0.24 },
+  { type: 'ring-triangle', color: '#8492e7', size: 46, top: '78%', left: '63%', dur: 6.2, delay: 0.4, parallax: 0.12 },
+  { type: 'circle', color: '#f07c1c', size: 40, top: '32%', left: '44%', dur: 5.4, delay: 1.0, parallax: 0.20 },
+  { type: 'blob', color: '#b5d334', size: 54, top: '90%', left: '94%', dur: 5.6, delay: 0.8, parallax: 0.12 },
+  { type: 'waves', color: '#e8dca8', size: 130, w: 130, h: 48, vb: '0 0 120 44', top: '88%', left: '25%', dur: 6.8, delay: 0.3, parallax: 0.08 },
+];
+
+/* ============================================================
+   БЛОК 3 — МАЛЕНЬКИЕ ЭКРАНЫ, от 640px до 1023px (4 фигуры)
+   Меньше 640px — фигуры не показываются совсем
+   ============================================================ */
+const shapesSm: Shape[] = [
+  { type: 'ring-triangle', color: '#e8c86a', size: 52, top: '31%', left: '5%', dur: 5.8, delay: 0, parallax: 0.14 },
+  { type: 'square', color: '#f69600', size: 22, top: '21%', left: '90%', dur: 4.4, delay: 1.1, parallax: 0.22 },
+  { type: 'ring-circle', color: '#cfd07a', size: 26, top: '58%', left: '4%', dur: 4.6, delay: 0.6, parallax: 0.16 },
+  { type: 'waves', color: '#e8dca8', size: 110, w: 110, h: 42, vb: '0 0 120 44', top: '90%', left: '-6%', dur: 6.8, delay: 0.3, parallax: 0.08 },
+];
+
+const groups = [
+  { key: 'xl', items: shapesXl },
+  { key: 'md', items: shapesMd },
+  { key: 'sm', items: shapesSm },
+];
+
+const paths: Record<string, string> = {
+  'ring-triangle': 'M50 12 Q56 12 60 19 L88 68 Q94 80 80 82 L20 82 Q6 80 12 68 L40 19 Q44 12 50 12Z',
+  'blob': 'M30 10 C60 0 95 25 88 60 C82 92 40 95 20 75 C2 56 8 18 30 10Z',
+  'star': 'M50 8 L61 38 L93 38 L67 57 L77 88 L50 69 L23 88 L33 57 L7 38 L39 38 Z',
+  'plus': 'M42 12 H58 V42 H88 V58 H58 V88 H42 V58 H12 V42 H42 Z',
+};
+
+const waveLine = (y: number) => `M0 ${y} Q10 ${y - 8} 20 ${y} T40 ${y} T60 ${y} T80 ${y} T100 ${y} T120 ${y}`;
+---
+
+<div class="shapes" aria-hidden="true">
+  {groups.map((group) => (
+    <div class:list={['shapes-group', `shapes-group--${group.key}`]}>
+      {group.items.map((s) => (
+        <span
+          class="shape-wrap"
+          data-parallax={s.parallax}
+          style={`top:${s.top};left:${s.left};width:${s.w ?? s.size}px;height:${s.h ?? s.size}px;`}
+        >
+          <svg
+            class:list={['shape-float', s.type === 'waves' && 'shape-float--x']}
+            viewBox={s.vb ?? '0 0 100 100'}
+            style={`--dur:${s.dur}s;--delay:${s.delay}s;color:${s.color}`}
+          >
+            {s.type === 'circle' && <circle cx="50" cy="50" r="42" fill="currentColor" />}
+            {s.type === 'ring-circle' && <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="9" />}
+            {s.type === 'square' && <rect x="12" y="12" width="76" height="76" rx="14" fill="currentColor" />}
+            {s.type === 'ring-square' && <rect x="14" y="14" width="72" height="72" rx="18" fill="none" stroke="currentColor" stroke-width="9" />}
+            {s.type === 'ring-triangle' && <path d={paths['ring-triangle']} fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round" />}
+            {s.type === 'blob' && <path d={paths.blob} fill="currentColor" />}
+            {s.type === 'star' && <path d={paths.star} fill="currentColor" />}
+            {s.type === 'plus' && <path d={paths.plus} fill="currentColor" />}
+            {s.type === 'waves' && (
+              <>
+                <path d={waveLine(13)} fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                <path d={waveLine(33)} fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+              </>
+            )}
+          </svg>
+        </span>
+      ))}
+    </div>
+  ))}
+</div>
+
+<style>
+  .shapes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* группы — просто обёртки, на позиционирование не влияют */
+  .shapes-group {
+    display: none;
+  }
+
+  .shape-wrap {
+    position: absolute;
+    will-change: transform;
+  }
+
+  .shape-float {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    animation: shape-float var(--dur) ease-in-out var(--delay) infinite alternate;
+  }
+
+  @keyframes shape-float {
+    from { transform: translate(0, -10px) rotate(-8deg); }
+    to   { transform: translate(6px, 10px) rotate(10deg); }
+  }
+
+  .shape-float--x {
+    animation-name: shape-float-x;
+  }
+
+  @keyframes shape-float-x {
+    from { transform: translateX(-16px); }
+    to   { transform: translateX(16px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shape-float { animation: none; }
+  }
+
+  /* --- какие фигуры видны на какой ширине --- */
+
+  /* от 640 до 1023: 4 фигуры */
+  @media (min-width: 640px) {
+    .shapes-group--sm { display: block; }
+  }
+
+  /* от 1024 до 1199: 6 фигур */
+  @media (min-width: 1024px) {
+    .shapes-group--sm { display: none; }
+    .shapes-group--md { display: block; }
+  }
+
+  /* от 1200 и шире: все 12 */
+  @media (min-width: 1200px) {
+    .shapes-group--md { display: none; }
+    .shapes-group--xl { display: block; }
+  }
+</style>

@@ -1,0 +1,281 @@
+---
+import type { pricing as PricingData } from '../data/pricing';
+
+interface Props {
+  data: typeof PricingData;
+}
+
+const { data } = Astro.props;
+---
+
+<section class="pricing-section bg-white py-16 lg:py-24">
+  <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+    <div class="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-12">
+      <h2 class="text-3xl font-black text-[#2b2b2b] sm:text-4xl xl:text-5xl">{data.title}</h2>
+      <ul class="grid gap-4 sm:grid-cols-2 sm:gap-6">
+        {data.perks.map((perk) => (
+          <li class="flex items-center gap-3 text-base text-[#2b2b2b] sm:text-lg">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#e3f6fc] text-[#2bb5e0]">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+            </span>
+            {perk}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="pricing-swiper swiper mt-12 pb-4">
+      <div class="swiper-wrapper">
+{data.plans.map((plan) => (
+  <div class:list={['swiper-slide', plan.featured && 'pricing-slide--featured']}>
+  <article
+  class:list={[
+    'pricing-card flex h-full flex-col rounded-3xl p-6 sm:p-8',
+    plan.featured && 'is-featured',
+  ]}
+  style={`background-color: ${plan.color}; color: ${plan.textColor || '#ffffff'}`}
+>
+  {plan.featured && (
+    <span class="pricing-card__badge" style={`color: ${plan.color}`}>
+      <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
+      </svg>
+      Популярный
+    </span>
+  )}
+
+  {/* Верхняя часть: заголовок, время, цены, кнопка */}
+  <div class="flex-shrink-0">
+    <h3 class="text-lg font-black sm:text-xl">{plan.title}</h3>
+
+   
+
+                {plan.schedule && (
+                  <p class="mt-2 flex items-center gap-2 text-sm font-semibold opacity-90">
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
+                    {plan.schedule}
+                  </p>
+                )}
+
+                <div class="mt-6 space-y-1">
+                  <p class="text-xl font-black sm:text-2xl">{plan.price}</p>
+                  {plan.price2 && (
+                    <p class="text-sm font-semibold opacity-80">{plan.price2}</p>
+                  )}
+                </div>
+
+<button type="button" data-open-modal="modal-appointment" class="mt-6 block w-full cursor-pointer rounded-full bg-white py-3 text-center font-semibold transition hover:opacity-90" style={`color: ${plan.color}`} > Записаться{plan.isSpecial ? ' на вечеринку' : ''} </button>
+              </div>
+
+              {/* Нижняя часть: описание, список */}
+              <div class="mt-auto pt-8">
+                {plan.listTitle && (
+                  <h4 class="text-base font-bold sm:text-lg">{plan.listTitle}</h4>
+                )}
+
+                {plan.description && (
+                  <p class="mt-3 text-sm leading-relaxed opacity-90 sm:text-base">{plan.description}</p>
+                )}
+
+                {plan.features.length > 0 && (
+                  <ul class="mt-4 flex flex-col gap-3 text-sm sm:text-base">
+                    {plan.features.map((feature) => (
+                      <li class="flex items-start gap-2">
+                        <svg class="mt-1 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </article>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="mt-10 grid gap-6 border-t border-gray-200 pt-8 sm:grid-cols-2">
+      <div>
+        <h3 class="text-xl font-bold text-[#2b2b2b] sm:text-2xl">Дополнительные услуги</h3>
+        <p class="mt-1 text-sm text-gray-500">{data.extrasNote}</p>
+      </div>
+      <ul class="grid gap-4 sm:grid-cols-2">
+        {data.extras.map((extra) => (
+          <li class="text-base text-[#2b2b2b]">
+            {extra.title}
+            <span class="block font-bold">{extra.price}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import Swiper from 'swiper/bundle';
+
+  new Swiper('.pricing-swiper', {
+    slidesPerView: 1.15,
+    spaceBetween: 16,
+    breakpoints: {
+      640: { slidesPerView: 2.1, spaceBetween: 20 },
+      1024: { enabled: false },
+    },
+  });
+</script>
+
+<style>
+  @media (min-width: 1024px) {
+    .pricing-swiper .swiper-wrapper {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      gap: 1.5rem;
+      transform: none !important;
+    }
+
+    .pricing-swiper .swiper-slide {
+      width: auto !important;
+      margin-right: 0 !important;
+    }
+  }
+/* ===== Базовое поведение карточек ===== */
+.pricing-card {
+  position: relative;
+  transform-origin: center center;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.pricing-slide--featured {
+  position: relative;
+  z-index: 2;
+}
+
+/* ===== Анимированная обводка выделенной карточки ===== */
+
+@property --pricing-border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.pricing-card.is-featured {
+  box-shadow: 0 16px 34px -16px rgba(0, 0, 0, .4);
+}
+
+.pricing-card.is-featured::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 4px;               /* толщина обводки */
+  border-radius: 1.5rem;      /* = rounded-3xl карточки */
+  background: conic-gradient(
+    from var(--pricing-border-angle),
+    #ff6b6b 0deg,
+    #ffd93d 70deg,
+    #6bcb77 140deg,
+    #4d96ff 210deg,
+    #b06bff 280deg,
+    #ff6b6b 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: pricing-border-spin 6s linear infinite;
+}
+
+@keyframes pricing-border-spin {
+  to {
+    --pricing-border-angle: 360deg;
+  }
+}
+
+/* ===== Десктоп ===== */
+@media (min-width: 1024px) {
+  /* Swiper здесь отключён, обрезка не нужна */
+  .pricing-swiper {
+    overflow: visible;
+  }
+
+  /* сетка вместо слайдера */
+  .pricing-swiper .swiper-wrapper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 1.5rem;
+    transform: none !important;
+  }
+
+  .pricing-swiper .swiper-slide {
+    width: auto !important;
+    margin-right: 0 !important;
+  }
+
+  /* выделенная карточка */
+  .pricing-card.is-featured {
+    transform: scale(1.06);
+    box-shadow: 0 28px 60px -18px rgba(0, 0, 0, .5);
+  }
+
+  /* наведение на любую карточку */
+  .pricing-card:hover {
+    transform: scale(1.03);
+    box-shadow: 0 22px 44px -20px rgba(0, 0, 0, .45);
+  }
+
+  /* выделенная при наведении — растёт сильнее */
+  .pricing-card.is-featured:hover {
+    transform: scale(1.09);
+  }
+
+  /* чтобы тень наведённой карточки не уходила под соседние */
+  .pricing-slide:hover {
+    z-index: 3;
+  }
+}
+
+/* ===== Уважение к prefers-reduced-motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  .pricing-card {
+    transition: none;
+  }
+
+  .pricing-card.is-featured::before {
+    animation: none;
+  }
+}
+.pricing-card__badge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  padding: .3rem .875rem;
+  border-radius: 9999px;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .45);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.pricing-swiper {
+  padding-top: 18px;
+}
+@media (min-width: 1024px) {
+  .pricing-card.is-featured .pricing-card__badge {
+    transform: translate(-50%, -50%) scale(.943);
+  }
+}
+</style>

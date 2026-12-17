@@ -1,0 +1,82 @@
+export const menu = [
+    {
+    label: 'О нас',
+    href: 'javascript:void(0)',
+    dropdown: 'list',
+    children: [
+      { label: 'Наша история', href: 'javascript:void(0)' },
+      { label: 'Наша команда', href: 'javascript:void(0)' },
+       { label: 'Галерея', href: 'javascript:void(0)' },
+          { label: 'Документы', href: 'javascript:void(0)' },
+             { label: 'Вакансии', href: 'javascript:void(0)' },
+    ],
+  },
+  {
+    label: 'Занятия',
+    href: 'javascript:void(0)',
+    dropdown: 'columns',
+    children: [
+      {
+        label: 'Общее развитие',
+        description: 'Комплексные занятия по возрасту',
+        href: 'javascript:void(0)',
+        icon: 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
+        iconBg: 'linear-gradient(160deg, #ffb347, #f69600)',
+      },
+      {
+        label: 'Английский язык',
+        description: 'Игровой английский с носителем',
+        href: 'javascript:void(0)',
+        icon: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z',
+        iconBg: 'linear-gradient(160deg, #5b8df7, #3366e0)',
+      },
+      {
+        label: 'Психолог и логопед',
+        description: 'Индивидуальные занятия с детьми',
+        href: 'javascript:void(0)',
+        icon: 'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z',
+        iconBg: 'linear-gradient(160deg, #a78bfa, #7c3aed)',
+      },
+      {
+        label: 'Подготовка к школе',
+        description: 'Чтение, счёт и письмо для детей 5-7 лет',
+        href: 'javascript:void(0)',
+        icon: 'M22 10 12 5 2 10l10 5 10-5zM6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5',
+        iconBg: 'linear-gradient(160deg, #34d399, #059669)',
+      },
+      {
+        label: 'Музыка',
+        description: 'Вокал, ритмика и музыкальные игры',
+        href: 'javascript:void(0)',
+        icon: 'M9 18V5l12-2v13M3 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0zM15 16a3 3 0 1 0 6 0 3 3 0 1 0-6 0z',
+        iconBg: 'linear-gradient(160deg, #fb7185, #e11d48)',
+      },
+      {
+        label: 'Искусство',
+        description: 'Рисование, лепка и поделки',
+        href: 'javascript:void(0)',
+        icon: 'M12 2a10 10 0 0 0 0 20 2.5 2.5 0 0 0 2.5-2.5c0-.6-.24-1.2-.68-1.66a2.4 2.4 0 0 1 1.7-4.1H18a4 4 0 0 0 4-4c0-4.4-4.5-8-10-8zM7.5 10.5h.01M12 7.5h.01M16.5 10.5h.01',
+        iconBg: 'linear-gradient(160deg, #22d3ee, #0891b2)',
+      },
+      {
+        label: 'Спорт',
+        description: 'Физкультура, игры и командные эстафеты',
+        href: 'javascript:void(0)',
+        icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM12 7l4.76 3.45-1.82 5.6H9.06l-1.82-5.6z',
+        iconBg: 'linear-gradient(160deg, #a3e635, #65a30d)',
+      },
+      {
+        label: 'Танцы',
+        description: 'Хореография и ритмика',
+        href: 'javascript:void(0)',
+        icon: 'M13 2.5a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8zM13 6.3c-.1 1.5-.5 2.7-1.2 3.9M6.6 12.4c2-1.8 6.9-1.8 8.9 0-1.5 1.5-3.3 2.2-4.4 2.2s-2.9-.7-4.5-2.2zM11.5 14.2v6.2l1.7 1.2M14.7 13.5 19.9 15.5M12 7.4 8.4 3.2M14 7.4 18 5.4',
+        iconBg: 'linear-gradient(160deg, #e879f9, #a21caf)',
+      },
+    ],
+  },
+
+  { label: 'Расписание', href: 'javascript:void(0)' },
+  { label: 'Цены', href: 'javascript:void(0)' },
+  { label: 'Отзывы', href: 'javascript:void(0)' },
+  { label: 'Контакты', href: 'javascript:void(0)' },
+];
